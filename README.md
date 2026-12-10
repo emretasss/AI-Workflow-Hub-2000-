@@ -72,11 +72,17 @@ Most workflows require API keys or service credentials:
 2. Configure model endpoints and API keys
 3. Set up environment variables
 
+#### Floo
+1. Get a Floo API key (see the [Floo MCP docs](https://getfloo.com/docs/guides/mcp))
+2. Add it to N8N credentials as an "HTTP Bearer Auth" credential named "Floo API key"
+3. Import `workflows/2055_Floo_MCP_Automation_Triggered.json` to call the remote Floo MCP server at `https://api.getfloo.com/mcp`
+
 ## 📂 Categories
 
 Our workflows are organized into the following categories:
 
 ### 🤖 **AI & Machine Learning**
+- [Floo MCP](workflows/2055_Floo_MCP_Automation_Triggered.json): initialize a session with the Floo MCP server and list its tools for building and running production web apps (hosting, Postgres, auth, scheduled jobs and storage)
 - Content Generation
 - Data Analysis
 - Language Processing
