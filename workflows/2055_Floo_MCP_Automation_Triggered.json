@@ -1,0 +1,153 @@
+{
+  "name": "Floo MCP - List Tools",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "81771422-fb16-4211-bee6-c01e5c12c7de",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "0ea1ce89-cbe2-4f92-86eb-cac9edfc5def",
+      "name": "Initialize Floo MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.getfloo.com/mcp",
+        "method": "POST",
+        "options": {
+          "response": {
+            "response": {
+              "includeResponseHeaders": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2025-03-26\",\n    \"capabilities\": {},\n    \"clientInfo\": {\n      \"name\": \"n8n-ai-workflow-hub\",\n      \"version\": \"1.0.0\"\n    }\n  }\n}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth"
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": null,
+          "name": "Floo API key"
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "2cee0097-e507-408c-aa29-1e4e99f004b5",
+      "name": "List Floo Tools",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.getfloo.com/mcp",
+        "method": "POST",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "MCP-Protocol-Version",
+              "value": "2025-03-26"
+            },
+            {
+              "name": "Mcp-Session-Id",
+              "value": "={{ $json.headers?.['mcp-session-id'] ?? '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth"
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": null,
+          "name": "Floo API key"
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "45d9a0e1-aa37-4a93-a2fe-fb1b3a459da0",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -20,
+        -220
+      ],
+      "parameters": {
+        "width": 680,
+        "height": 220,
+        "content": "## Floo MCP\n\nFloo lets your agent build and run production web apps: hosting, Postgres, auth, scheduled jobs and storage, managed through MCP.\n\n**Setup:** create an **HTTP Bearer Auth** credential named `Floo API key` containing your Floo API key (the `FLOO_KEY` value), then run the workflow. It initializes a session with the remote Floo MCP server at `https://api.getfloo.com/mcp` and lists its tools.\n\nTo call a tool instead, change the second node's body to a `tools/call` request with the tool `name` and `arguments` from the list. Docs: https://getfloo.com/docs/guides/mcp"
+      },
+      "typeVersion": 1
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Initialize Floo MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize Floo MCP": {
+      "main": [
+        [
+          {
+            "node": "List Floo Tools",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
